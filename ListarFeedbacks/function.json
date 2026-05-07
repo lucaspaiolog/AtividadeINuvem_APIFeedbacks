@@ -1,0 +1,25 @@
+{
+  "bindings": [
+    {
+      "authLevel": "anonymous",
+      "type": "httpTrigger",
+      "direction": "in",
+      "name": "req",
+      "methods": ["get"],
+      "route": "feedbacks/{disciplina}"
+    },
+    {
+      "type": "table",
+      "direction": "in",
+      "name": "feedbacksEncontrados",
+      "tableName": "Feedbacks",
+      "partitionKey": "{disciplina}",
+      "connection": "AzureWebJobsStorage"
+    },
+    {
+      "type": "http",
+      "direction": "out",
+      "name": "res"
+    }
+  ]
+}

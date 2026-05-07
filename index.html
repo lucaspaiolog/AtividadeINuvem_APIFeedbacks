@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Portal de Feedbacks</title>
+    <style>
+        /* Paleta de Cores Inspirada no Microsoft Azure */
+        :root {
+            --primary-color: #0078D4;
+            --primary-hover: #005A9E;
+            --bg-color: #F3F2F1;
+            --card-bg: #FFFFFF;
+            --text-color: #323130;
+            --text-muted: #605E5C;
+        }
+
+        body { 
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; 
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0; 
+            padding: 40px 20px;
+            display: flex;
+            justify-content: center;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 600px;
+        }
+
+        /* Paineis Brancos com Sombra */
+        .panel {
+            background-color: var(--card-bg);
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+            margin-bottom: 25px;
+        }
+
+        h2 {
+            color: var(--primary-color);
+            border-bottom: 2px solid #EDEBE9;
+            padding-bottom: 10px;
+            margin-top: 0;
+            margin-bottom: 20px;
+            font-weight: 600;
+        }
+
+        /* Estilização dos Campos de Texto */
+        input, textarea { 
+            display: block; 
+            width: 100%; 
+            margin-bottom: 15px; 
+            padding: 12px; 
+            border: 1px solid #8A8886;
+            border-radius: 4px;
+            box-sizing: border-box; /* Impede que o padding quebre o tamanho */
+            font-family: inherit;
+            font-size: 14px;
+            transition: all 0.2s ease;
+        }
+
+        input:focus, textarea:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 2px rgba(0, 120, 212, 0.2);
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        /* Botões Estilo Azure */
+        button { 
+            background-color: var(--primary-color);
+            color: white;
+            font-weight: 600;
+            font-size: 15px;
+            border: none;
+            display: block; 
+            width: 100%; 
+            padding: 12px; 
+            border-radius: 4px;
+            cursor: pointer;
+            transition: background-color 0.2s, transform 0.1s;
+        }
+
+        button:hover {
+            background-color: var(--primary-hover);
+        }
+
+        button:active {
+            transform: scale(0.98); /* Efeito de "apertar" o botão */
+        }
+
+        /* Cartões de Resultado (Feedbacks) */
+        .card { 
+            background-color: #FAFAFA;
+            border: 1px solid #EDEBE9; 
+            border-left: 5px solid var(--primary-color); /* Detalhe azul na esquerda */
+            padding: 15px; 
+            margin-bottom: 15px; 
+            border-radius: 4px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+            transition: transform 0.2s;
+        }
+
+        .card:hover {
+            transform: translateY(-2px); /* Efeito de flutuação ao passar o mouse */
+        }
+
+        .card strong {
+            font-size: 1.1em;
+            color: var(--text-color);
+        }
+
+        .card small {
+            color: var(--text-muted);
+            display: block;
+            margin-bottom: 8px;
+            font-size: 0.85em;
+        }
+
+        .card p {
+            margin: 0;
+            color: #323130;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        
+        <div class="panel">
+            <h2>Enviar Feedback da Aula</h2>
+            <input type="text" id="disciplina" placeholder="Código da Disciplina (Ex: MAT101)" required>
+            <input type="text" id="nome" placeholder="Seu Nome (opcional)">
+            <input type="number" id="nota" placeholder="Nota (1 a 5)" min="1" max="5" required>
+            <textarea id="comentario" placeholder="O que achou da aula?"></textarea>
+            <button onclick="enviar()">Enviar Feedback</button>
+        </div>
+
+        <div class="panel">
+            <h2>Ver Feedbacks</h2>
+            <input type="text" id="buscaDisciplina" placeholder="Código da Disciplina (Ex: MAT101)">
+            <button onclick="buscar()">Buscar na Nuvem</button>
+            <br>
+            <div id="resultado"></div>
+        </div>
+
+    </div>
+
+    <script>
+        const API_URL = "https://apifeedbacksprojetonuvem-dsbccdgecbgffpcq.eastus-01.azurewebsites.net/api/feedbacks"; 
+
+        async function enviar() {
+            const btn = document.querySelector('button');
+            btn.innerText = "Enviando..."; // Dá um feedback visual para o usuário
+
+            const dados = {
+                disciplina: document.getElementById('disciplina').value,
+                nomeAluno: document.getElementById('nome').value,
+                nota: parseInt(document.getElementById('nota').value),
+                comentario: document.getElementById('comentario').value
+            };
+
+            try {
+                await fetch(API_URL, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(dados)
+                });
+                alert('Enviado com sucesso!');
+                // Limpa os campos após o envio
+                document.getElementById('nota').value = '';
+                document.getElementById('comentario').value = '';
+            } catch (erro) {
+                alert('Erro ao enviar. Verifique o console.');
+            } finally {
+                btn.innerText = "Enviar Feedback";
+            }
+        }
+
+        async function buscar() {
+            const btn = document.querySelectorAll('button')[1];
+            btn.innerText = "Buscando...";
+
+            const disc = document.getElementById('buscaDisciplina').value.toUpperCase();
+            const html = document.getElementById('resultado');
+            html.innerHTML = ""; // Limpa a tela antes de buscar
+
+            try {
+                const res = await fetch(`${API_URL}/${disc}`);
+                
+                if (!res.ok) { 
+                    html.innerHTML = "<p style='color: #A4262C;'>Nenhum feedback encontrado para esta disciplina.</p>"; 
+                    return; 
+                }
+                
+                const feedbacks = await res.json();
+                html.innerHTML = feedbacks.map(f => `
+                    <div class="card">
+                        <strong>${f.aluno || "Anônimo"} (Nota: ${f.nota}/5)</strong>
+                        <small>Enviado em: ${new Date(f.data).toLocaleDateString('pt-BR')}</small>
+                        <p>${f.comentario}</p>
+                    </div>
+                `).join('');
+            } catch (erro) {
+                html.innerHTML = "<p style='color: #A4262C;'>Erro ao conectar com o banco de dados.</p>";
+            } finally {
+                btn.innerText = "Buscar na Nuvem";
+            }
+        }
+    </script>
+</body>
+</html>
